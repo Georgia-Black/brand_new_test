@@ -4,7 +4,7 @@ from time import sleep
 
 import uiautomator2 as u2
 import time
-from test_demo.resources.button_configs.button_configs import ALL_BUTTONS, MAIN_BUTTONS
+from test_demo.common.button_all.button_configs import ALL_BUTTONS
 
 d = u2.connect()
 
@@ -34,15 +34,18 @@ class ButtonClicker:
 
             # 获取定位信息
             loc_info = btn_configs[button_name]
-            loc_type = loc_info["type"]
-            loc_value = loc_info["value"]
+            print(f"loc_info是：【{loc_info}】")
+            loc_type = loc_info["locator_type"]
+            print(f"loc_type是：【{loc_type}】")
+            loc_value = loc_info["locator_value"]
+            print(f"loc_value是：【{loc_value}】")
 
             # 执行对应类型点击
             self._execute_click(loc_type, loc_value)
             print(f"【{button_name}】点击成功")
             return True
         except Exception as e:
-            print(f"【{button_name}】点击失败：{e}")
+            print(f"【{button_name}】点击失败但是我不明白：{e}")
             return False
 
     def _execute_click(self, loc_type, loc_value):

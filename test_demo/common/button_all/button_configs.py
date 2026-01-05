@@ -11,9 +11,13 @@ MAIN_BUTTONS = {
     "应用与服务": {
         "locator_type": "xpath",
         "locator_value": "//*[@text='应用与服务']"
+    },
+    "收音机": {
+        "locator_type": "xpath",
+        "locator_value": "//*[@text='收音机']"
     }
 }
-# 设置APP左侧状态栏各模块
+# 设置APP-左侧状态栏各模块
 CAR_CONTROL_BUTTONS = {
     "近车自动解锁": {"type": "text", "value": "近车自动解锁"},
     "离车自动上锁": {"type": "coords", "value": (700, 500)},
