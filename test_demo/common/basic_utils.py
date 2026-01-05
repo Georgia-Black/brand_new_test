@@ -4,7 +4,7 @@ from time import sleep
 
 import uiautomator2 as u2
 import time
-from test_demo.common.button_all.button_configs import ALL_BUTTONS
+from button_configs import ALL_BUTTONS
 
 d = u2.connect()
 

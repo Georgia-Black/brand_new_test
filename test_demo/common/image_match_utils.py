@@ -20,7 +20,8 @@ def capture_screen_and_save():
     :return: 截图的绝对路径（str），保存失败返回None
     """
     # 定义默认保存目录
-    default_screenshot_dir = "test_demo/resources/screenshot"
+    default_screenshot_dir = r"test_demo\resources\screenshot"
+    print(default_screenshot_dir)
     try:
         # 1. 自动创建目录（若不存在则创建，避免路径不存在报错）
         os.makedirs(default_screenshot_dir, exist_ok=True)
@@ -28,11 +29,13 @@ def capture_screen_and_save():
         # 2. 生成唯一文件名（时间戳命名，防止截图被重复覆盖）
         time_stamp = time.strftime("%Y%m%d_%H%M%S", time.localtime())
         screenshot_filename = f"control_screen_{time_stamp}.png"
+        print(screenshot_filename)
 
         # 3. 拼接完整的保存路径（仅兼容Windows系统格式）
-        project_name = r"D:/brand_new/shang_jie"
+        project_name = r"D:\brand_new\brand_new_test"
         default_screenshot_dir = default_screenshot_dir.rstrip("\\")
-        screenshot_abs_path = fr"{project_name}/{default_screenshot_dir}/{screenshot_filename}"
+        screenshot_abs_path = fr"{project_name}\{default_screenshot_dir}\{screenshot_filename}"
+        print(screenshot_abs_path)
 
         # 4. 截取全屏并保存
         screen_img = d.screenshot()  # 获取全屏截图（PIL.Image对象）
@@ -150,7 +153,7 @@ if __name__ == "__main__":
     # 步骤2：仅当截图保存成功时，调用方法2进行模板匹配
     if saved_screen_path is not None:
         # 替换为你的模板图片实际路径
-        my_template_path = r"D:\brand_new\shang_jie\test_demo\resources\pics\jinkens_demo.png"
+        my_template_path = r"D:\brand_new\brand_new_test\test_demo\resources\pics\jinkens_demo.png"
 
         # 调用方法2，传入模板路径和截图路径，自定义匹配阈值（如0.95）
         match_res, similarity_degree = match_template_with_saved_screenshot(
