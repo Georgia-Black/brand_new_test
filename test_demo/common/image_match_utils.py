@@ -24,7 +24,7 @@ def capture_screen_and_save():
     print(default_screenshot_dir)
     try:
         # 1. 自动创建目录（若不存在则创建，避免路径不存在报错）
-        os.makedirs(default_screenshot_dir, exist_ok=True)
+        # os.makedirs(default_screenshot_dir, exist_ok=True)
 
         # 2. 生成唯一文件名（时间戳命名，防止截图被重复覆盖）
         time_stamp = time.strftime("%Y%m%d_%H%M%S", time.localtime())

@@ -19,6 +19,7 @@ append_dir(test_base_dir)
 from basic_utils import *
 from image_match_utils import *
 from test_base import BaseTest
+from multipulate_method import *
 
 d = u2.connect()
 
@@ -27,16 +28,15 @@ def D2_F1_1_1_001(self):
     case_name = "D2_F1_1_1_001"
     instance = BaseTest()
     self.steps("1.打开FM/AM")
-    login_exist = button_exist.is_button_exist(button_name="应用与服务", timeout=1)
-    print(f"「应用与服务」是否存在：{login_exist}")
-    if not button_exist.is_button_exist(button_name="应用与服务", timeout=1):
-        button_click.click("主页图标", button_configs=ALL_BUTTONS)
-    button_click.click("应用与服务", button_configs=ALL_BUTTONS)
-    button_click.click("收音机", button_configs=ALL_BUTTONS)
+    if multipulate_method.find_app(app_name="收音机"):
+        button_click.click(button_name="收音机")
     self.steps("校验打开FM/AM成功")
+    match_res, similarity_degree = match_template_with_saved_screenshot(
+        template_img_path=r"D:\brand_new\brand_new_test\test_demo\resources\pics\radio_fm_87.png",
+        saved_screenshot_path=capture_screen_and_save(),
+        similarity_threshold=0.95
+    )
 
 
 if __name__ == '__main__':
     D2_F1_1_1_001(BaseTest)
-    sleep(1)
-    saved_screen_path = capture_screen_and_save()

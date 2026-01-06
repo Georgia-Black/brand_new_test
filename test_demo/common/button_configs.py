@@ -15,6 +15,10 @@ MAIN_BUTTONS = {
     "收音机": {
         "locator_type": "xpath",
         "locator_value": "//*[@text='收音机']"
+    },
+    "华为音乐": {
+        "locator_type": "xpath",
+        "locator_value": "//*[@text='音乐']"
     }
 }
 # 设置APP-左侧状态栏各模块
