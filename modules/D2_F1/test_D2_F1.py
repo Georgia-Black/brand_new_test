@@ -31,9 +31,10 @@ def D2_F1_1_1_001(self):
     if multipulate_method.find_app(app_name="收音机"):
         button_click.click(button_name="收音机")
     self.steps("校验打开FM/AM成功")
+    capture_screen_and_save()
     match_res, similarity_degree = match_template_with_saved_screenshot(
-        template_img_path=r"D:\brand_new\brand_new_test\test_demo\resources\pics\radio_fm_87.png",
-        saved_screenshot_path=capture_screen_and_save(),
+        template_img_path="radio_fm_87",
+        saved_screenshot_path=crop_full_screenshot(d, 300, 250, 1500, 1000, save_pic_name="radio_fm_87"),
         similarity_threshold=0.95
     )
 

@@ -49,7 +49,7 @@ def capture_screen_and_save():
 
 
 # 方法2：传入模板图片路径，与方法1保存的截图进行模板匹配
-def match_template_with_saved_screenshot(template_img_path, saved_screenshot_path, similarity_threshold=0.8):
+def match_template_with_saved_screenshot(target_pic_name, saved_screenshot_path, similarity_threshold=0.8):
     """
     模板图片与方法1保存的中控截图进行匹配，返回匹配结果和匹配度
     :param template_img_path: 模板图片的路径（str，相对/绝对路径均可）
@@ -59,6 +59,9 @@ def match_template_with_saved_screenshot(template_img_path, saved_screenshot_pat
              match_result: 布尔值，True=匹配成功，False=匹配失败
              max_similarity: 浮点型，最大匹配度（0-1之间，保留4位小数）
     """
+    src_dir = r"D:\brand_new\brand_new_test\test_demo\resources\pictures"
+    # target_pic_name = ""
+    template_img_path = os.path.join(src_dir, f"{target_pic_name}.png")
     try:
         # 1. 校验输入路径是否有效
         if not isinstance(template_img_path, str) or not isinstance(saved_screenshot_path, str):
@@ -109,59 +112,42 @@ def match_template_with_saved_screenshot(template_img_path, saved_screenshot_pat
         return (False, 0.0)
 
 
-def crop_full_screenshot(d, left, top, right, bottom, save_path=None):
+def crop_full_screenshot(d, x1, y1, x2, y2, save_pic_name):
     """
-    全屏截图后按指定坐标裁剪图片
-    :param d: uiautomator2的设备连接实例（已初始化）
-    :param left: 裁剪区域左侧横坐标
-    :param top: 裁剪区域顶部纵坐标
-    :param right: 裁剪区域右侧横坐标
-    :param bottom: 裁剪区域底部纵坐标（纠正：你写的button应为bottom）
-    :param save_path: 裁剪后图片的保存路径（可选，为None时不保存，返回Image对象）
-    :return: 裁剪后的PIL.Image对象
+    裁剪全屏截图并保存
+    :param d: 设备对象
+    :param x1: 左上角x坐标
+    :param y1: 左上角y坐标
+    :param x2: 右下角x坐标
+    :param y2: 右下角y坐标
+    :param save_pic_name: 保存的文件名（不带扩展名）
     """
-    # 1：获取全屏截图的PIL Image对象（内存中，不落地保存）
-    full_screen_img = d.screenshot()
-    print(f"全屏截图尺寸：{full_screen_img.size}（宽x高）")
+    # 1. 基础保存文件夹（用原始字符串 r"" 避免转义）
+    base_dir = r"D:\brand_new\brand_new_test\test_demo\resources\pictures"
 
-    # 2：校验裁剪参数合法性（避免无效裁剪）
-    if left >= right or top >= bottom:
-        raise ValueError("裁剪参数错误！必须满足 left < right 且 top < bottom")
-    screen_width, screen_height = full_screen_img.size
-    if right > screen_width or bottom > screen_height:
-        raise ValueError(f"裁剪参数超出屏幕范围！屏幕尺寸：宽{screen_width}，高{screen_height}")
+    # 2. 拼接完整路径（自动加 .png 扩展名，避免转义）
+    # 方式1：用 os.path.join 自动处理路径分隔符（推荐）
+    save_path = os.path.join(base_dir, f"{save_pic_name}.png")
+    # 方式2：或用双反斜杠
+    # save_path = f"{base_dir}\\{save_pic_name}.png"
 
-    # 3：执行裁剪（核心：crop接收元组 (left, top, right, bottom)）
-    # WARNING：PIL的crop方法参数顺序严格对应 左、上、右、下，与传入参数一致
-    cropped_img = full_screen_img.crop((left, top, right, bottom))
-    print(f"裁剪后图片尺寸：{cropped_img.size}（宽x高）")
+    # 3. 确保文件夹存在
+    if not os.path.exists(base_dir):
+        os.makedirs(base_dir)
 
-    # 步骤4：如果指定保存路径，就保存裁剪后的图片
-    if save_path is not None:
-        cropped_img.save(save_path)
-        print(f"裁剪后的图片已保存至：{save_path}")
+    # 4. 截取并裁剪图片（你的原有逻辑）
+    screenshot = d.screenshot()  # 获取设备截图
+    cropped_img = screenshot.crop((x1, y1, x2, y2))
 
-    # 返回裁剪后的Image对象，方便后续进一步处理（如二次裁剪、OCR等）
-    return cropped_img
+    # 5. 保存图片（此时路径已无转义字符）
+    cropped_img.save(save_path)
+    print(f"图片保存成功：{save_path}")
+    return save_path
 
 
 if __name__ == "__main__":
-    sleep(1)
-    # 步骤1：调用方法1，保存中控截图并获取截图路径
-    saved_screen_path = capture_screen_and_save()
-
-    # 步骤2：仅当截图保存成功时，调用方法2进行模板匹配
-    if saved_screen_path is not None:
-        # 替换为你的模板图片实际路径
-        my_template_path = r"D:\brand_new\brand_new_test\test_demo\resources\pics\jinkens_demo.png"
-
-        # 调用方法2，传入模板路径和截图路径，自定义匹配阈值（如0.95）
-        match_res, similarity_degree = match_template_with_saved_screenshot(
-            template_img_path=my_template_path,
-            saved_screenshot_path=saved_screen_path,
-            similarity_threshold=0.95
-        )
-
-        # 打印最终结果
-        print(f"\n最终匹配结果：{'成功' if match_res else '失败'}")
-        print(f"最终匹配度：{similarity_degree}")
+    match_res, similarity_degree = match_template_with_saved_screenshot(
+        template_img_path="radio_fm_87",
+        saved_screenshot_path=crop_full_screenshot(d, 300, 250, 1500, 1000, save_pic_name="radio_fm_87"),
+        similarity_threshold=0.95
+    )
