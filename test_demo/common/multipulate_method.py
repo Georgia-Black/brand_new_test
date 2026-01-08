@@ -35,7 +35,6 @@ class Multipulate_Method:
 
     def find_app(self, app_name):
         self.open_apps_and_services()
-        print(f"看看这个到底是什么值{button_exist.is_button_exist(app_name)}")
         if button_exist.is_button_exist(app_name):
             if multipulate_method.check_text(app_name, False):
                 print(f"找到了{app_name}")
@@ -88,10 +87,29 @@ class Multipulate_Method:
         logger.error(f'{text}文本未找到！{text_list}') if msg else None
         return False, f'{text}文本未找到！{text_list}'
 
+    def tap_and_input_text(target_str):
+        try:
+            # 2. 定位搜索输入框（这里用“搜索”文本+输入框类型定位，也可通过resource-id更精准）
+            search_edit = d(text="搜索", className="android.widget.EditText")
+
+            if search_edit.exists:
+                # 3. 点击输入框激活
+                search_edit.click()
+                time.sleep(1)  # 等待键盘弹出
+
+                # 4. 输入目标字符串
+                search_edit.set_text(target_str)
+                print(f"已在搜索框输入：{target_str}")
+
+                # 可选：点击搜索按钮（如果需要）
+                # d(text="搜索", className="android.widget.Button").click()
+            else:
+                print("未找到搜索输入框")
+        except Exception as e:
+            print(f"操作失败：{e}")
 
 multipulate_method = Multipulate_Method(d)
 
 if __name__ == '__main__':
-    if multipulate_method.find_app(app_name="华为音乐"):
-        button_click.click(button_name="华为音乐")
+    multipulate_method.tap_and_input_text("顺德音乐之声")
     # d.open_apps_and_services()

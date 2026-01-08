@@ -16,6 +16,14 @@ MAIN_BUTTONS = {
         "locator_type": "xpath",
         "locator_value": "//*[@text='收音机']"
     },
+    "radio_favor": {
+        "locator_type": "xpath",
+        "locator_value": '//*[@resource-id="com.huawei.fmradio.auto:id/fm_radio_favor"]'
+    },
+    "radio_search": {
+        "locator_type": "xpath",
+        "locator_value": '//*[@resource-id="com.huawei.fmradio.auto:id/right_search_ic"]'
+    },
     "华为音乐": {
         "locator_type": "xpath",
         "locator_value": "//*[@text='音乐']"

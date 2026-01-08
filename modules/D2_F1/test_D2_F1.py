@@ -25,6 +25,13 @@ d = u2.connect()
 
 
 def D2_F1_1_1_001(self):
+    """
+    用例名称：FM/AM1
+    测试步骤：1.打开FM/AM
+    测试预期：1.校验打开FM/AM成功
+    flag: L1
+    author: weizheng
+    """
     case_name = "D2_F1_1_1_001"
     instance = BaseTest()
     self.steps("1.打开FM/AM")
@@ -39,5 +46,30 @@ def D2_F1_1_1_001(self):
     )
 
 
+def D2_F1_1_1_002(self):
+    """
+    用例名称：FM/AM2
+    测试步骤：1.打开FM/AM
+            2.搜索电台
+    测试预期：1.校验打开FM/AM成功
+            2.校验搜索电台成功
+    flag: L1
+    author: weizheng
+    """
+    case_name = "D2_F1_1_1_002"
+    instance = BaseTest()
+    self.steps("1.打开FM/AM")
+    if multipulate_method.find_app(app_name="收音机"):
+        button_click.click(button_name="收音机")
+    self.steps("校验打开FM/AM成功")
+    yes_or_yes.assertTrue(button_exist.is_button_exist("radio_favor"))
+    self.steps("2.搜索电台")
+    if button_exist.is_button_exist("radio_search"):
+        button_click.click(button_name="radio_search")
+    self.steps("键盘输入：广东音乐之声")
+    tap_and_input_text("广东音乐之声")
+    self.steps("校验搜索电台成功")
+
+
 if __name__ == '__main__':
-    D2_F1_1_1_001(BaseTest)
+    D2_F1_1_1_002(BaseTest)
