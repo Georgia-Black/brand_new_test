@@ -87,29 +87,34 @@ class Multipulate_Method:
         logger.error(f'{text}文本未找到！{text_list}') if msg else None
         return False, f'{text}文本未找到！{text_list}'
 
-    def tap_and_input_text(target_str):
+    def tap_and_input_text(self, target_str):
+        """使用XPath定位输入框并输入文本"""
         try:
-            # 2. 定位搜索输入框（这里用“搜索”文本+输入框类型定位，也可通过resource-id更精准）
-            search_edit = d(text="搜索", className="android.widget.EditText")
+            # ========== 核心修改：XPath定位 ==========
+            # 示例1：匹配text="搜索"且className="android.widget.EditText"的元素（等价于原定位）
+            # search_edit = self.d.xpath('//android.widget.EditText[@text="搜索"]')
 
-            if search_edit.exists:
-                # 3. 点击输入框激活
-                search_edit.click()
-                time.sleep(1)  # 等待键盘弹出
+            # 示例2（更通用）：匹配所有EditText类型且包含"搜索"相关提示的元素
+            # search_edit = self.d.xpath('//android.widget.EditText[contains(@hint, "搜索")]')
 
-                # 4. 输入目标字符串
-                search_edit.set_text(target_str)
-                print(f"已在搜索框输入：{target_str}")
+            # 示例3：通过resource-id定位（最精准，推荐）
+            search_edit = self.d.xpath('//android.widget.EditText[@resource-id="com.xxx.xxx:id/search_et"]')
 
-                # 可选：点击搜索按钮（如果需要）
-                # d(text="搜索", className="android.widget.Button").click()
+            # 检查元素是否存在并操作
+            if button_exist.is_button_exist(button_name="radio_search_long_box", timeout=1):
+                button_click.click("radio_search_long_box", button_configs=ALL_BUTTONS)  # 点击激活输入框
+                time.sleep(1)
+                # 输入文本（注意：XPath定位的元素需要用set_text方法）
+                radio_search_long_box.set_text(target_str)
+                print(f"✅ 已通过XPath定位输入「{target_str}」")
             else:
-                print("未找到搜索输入框")
+                print("❌ 未找到输入框（XPath定位失败）")
+
         except Exception as e:
-            print(f"操作失败：{e}")
+            print(f"❌ 操作失败：{e}")
+
 
 multipulate_method = Multipulate_Method(d)
 
 if __name__ == '__main__':
     multipulate_method.tap_and_input_text("顺德音乐之声")
-    # d.open_apps_and_services()

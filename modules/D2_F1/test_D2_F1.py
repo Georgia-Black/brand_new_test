@@ -67,7 +67,7 @@ def D2_F1_1_1_002(self):
     if button_exist.is_button_exist("radio_search"):
         button_click.click(button_name="radio_search")
     self.steps("键盘输入：广东音乐之声")
-    tap_and_input_text("广东音乐之声")
+    multipulate_method.tap_and_input_text("广东音乐之声")
     self.steps("校验搜索电台成功")
 
 
