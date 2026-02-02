@@ -71,5 +71,27 @@ def D2_F1_1_1_002(self):
     self.steps("校验搜索电台成功")
 
 
+def D2_F1_1_1_003(self):
+    """
+    用例名称：FM/AM3
+    测试步骤：1.打开FM/AM
+    测试预期：1.校验打开FM/AM成功
+    flag: L1
+    author: weizheng
+    """
+    case_name = "D2_F1_1_1_003"
+    instance = BaseTest()
+    self.steps("1.打开FM/AM")
+    if multipulate_method.find_app(app_name="收音机"):
+        button_click.click(button_name="收音机")
+    self.steps("校验打开FM/AM成功")
+    capture_screen_and_save()
+    match_res, similarity_degree = match_template_with_saved_screenshot(
+        template_img_path="radio_fm_87",
+        saved_screenshot_path=crop_full_screenshot(d, 300, 250, 1500, 1000, save_pic_name="radio_fm_87"),
+        similarity_threshold=0.95
+    )
+
+
 if __name__ == '__main__':
     D2_F1_1_1_002(BaseTest)
