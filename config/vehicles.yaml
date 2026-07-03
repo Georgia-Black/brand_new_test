@@ -1,0 +1,50 @@
+# ============================================================
+# 车型配置文件
+# 每款车型在此注册，框架自动读取
+# ============================================================
+
+vehicles:
+  sha_erev:
+    name: "SHA EREV"
+    platform: "sha"
+    powertrain: "erev"
+    screen_resolution: [1920, 720]
+    dpi: 160
+    android_version: "10"
+    someip_interface: "eth0"
+    default_app_package: "com.example.hmi"
+    driver_file: "sha_erev.json"      # 对应 drivers/ 下的 JSON 文件名
+
+  shb_ev:
+    name: "SHB EV"
+    platform: "shb"
+    powertrain: "ev"
+    screen_resolution: [1920, 720]
+    dpi: 160
+    android_version: "11"
+    someip_interface: "eth0"
+    default_app_package: "com.example.hmi"
+    driver_file: "shb_ev.json"
+
+  shd_erev:
+    name: "SHD EREV"
+    platform: "shd"
+    powertrain: "erev"
+    screen_resolution: [1920, 1080]
+    dpi: 240
+    android_version: "12"
+    someip_interface: "eth0"
+    default_app_package: "com.example.hmi.hd"
+    driver_file: "shd_erev.json"
+
+  # --- 新增车型示例 ---
+  # shc_ev:
+  #   name: "SHC EV"
+  #   platform: "shc"
+  #   powertrain: "ev"
+  #   screen_resolution: [1920, 720]
+  #   dpi: 160
+  #   android_version: "12"
+  #   someip_interface: "eth0"
+  #   default_app_package: "com.example.hmi"
+  #   driver_file: "shc_ev.json"

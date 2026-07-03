@@ -1,0 +1,48 @@
+# ============================================================
+# 车载 HMI UI 测试框架 — 全局配置
+# ============================================================
+
+# --- ADB 连接配置 ---
+adb:
+  timeout: 30              # 连接超时（秒）
+  retry_attempts: 3        # 连接失败重试次数
+  retry_interval: 5        # 重试间隔（秒）
+
+# --- 图像匹配配置 ---
+image_matching:
+  ssim_threshold: 0.92       # SSIM 默认阈值（结构相似性，0~1）
+  template_threshold: 0.85   # TM_CCOEFF_NORMED 默认阈值（屏幕定位用）
+  match_method: "TM_CCOEFF_NORMED"  # OpenCV 模板匹配方法
+
+# --- 视频录制配置 ---
+video:
+  recording_duration: 300   # screenrecord 最大时长上限（秒），Android 限制 ≤180
+  slice_interval: 1.0       # 切片帧间隔（秒）
+  slice_enabled: false      # 是否默认开启切片（默认关闭，--slice 开启）
+
+# --- 输出目录配置 ---
+output:
+  base_dir: "E:/hmi_test_output"                 # 本地输出根目录 → E盘
+  server_base_url: "\\\\\\\\server\\\\results"  # 公共服务器路径（用于 Excel 链接）
+
+# --- logcat 监控 ---
+logcat:
+  crash_patterns:
+    - "FATAL EXCEPTION"
+    - "AndroidRuntime:.*Process.*died"
+    - "beginning of crash"
+  anr_patterns:
+    - "ANR in"
+    - "Application Not Responding"
+    - "Input dispatching timed out"
+
+# --- 用例执行 ---
+test:
+  default_timeout: 60       # 单条用例默认超时（秒）
+  retry_failed: 0           # 失败用例重试次数（0=不重试）
+
+# --- 报告 ---
+reporting:
+  excel_output: true
+  html_output: true
+  console_summary: true

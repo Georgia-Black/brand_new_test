@@ -1,0 +1,2 @@
+# 桌面和个性化 test cases
+from testcases.modules.setting.desktop_personalization.desktop_personalization_testcase import DesktopPersonalizationTestCase

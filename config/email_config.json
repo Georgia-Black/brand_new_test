@@ -1,0 +1,13 @@
+{
+  "smtp_server": "smtp.company.com",
+  "port": 587,
+  "use_tls": true,
+  "sender": "hmi-autotest@company.com",
+  "password": "",
+  "recipients": [
+    "qa-lead@company.com",
+    "hmi-dev@company.com"
+  ],
+  "cc": [],
+  "subject_template": "[HMI AutoTest] {vehicle_model} - {date} - Pass Rate: {pass_rate}%"
+}
