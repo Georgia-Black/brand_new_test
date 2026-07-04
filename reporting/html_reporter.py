@@ -91,8 +91,7 @@ class HtmlReporter:
             "</head><body>",
             # Header
             f"<div class='header'><h1>HMI 测试报告 — {vehicle_model.upper()}</h1>",
-            f"<p>{datetime.now().strftime('%Y-%m-%d %H:%M:%S')} &nbsp;|&nbsp; "
-            f"⚠ Chrome 限制本地视频播放，建议用 Firefox 打开本报告</p></div>",
+            f"<p>{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</p></div>",
             # Summary
             "<div class='summary'>",
             f"<div class='stat'><div class='num'>{total}</div><div class='lbl'>总数</div></div>",
@@ -195,10 +194,12 @@ class HtmlReporter:
                 except Exception:
                     pass
 
-            # Video — 内嵌播放器
+            # Video — 使用相对路径，兼容所有浏览器
             video_path = case_dir / "video" / f"{r.test_id}.mp4"
             if video_path.exists():
-                video_url = "file:///" + str(video_path).replace("\\", "/")
+                # 计算 report.html 到视频文件的相对路径
+                import os
+                video_url = os.path.relpath(video_path, output_path.parent).replace("\\", "/")
                 size_kb = video_path.stat().st_size / 1024
                 html_parts.append(
                     f"<div class='step'>🎬 录屏 ({size_kb:.0f} KB) "
@@ -207,7 +208,6 @@ class HtmlReporter:
                     f"<div style='padding:0 20px 12px;'>"
                     f"<video width='640' controls>"
                     f"<source src='{video_url}' type='video/mp4'>"
-                    f"Chrome 限制 file:// 视频加载，请用 Firefox 打开或点击上方链接"
                     f"</video>"
                     f"</div>"
                 )

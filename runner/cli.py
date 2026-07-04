@@ -68,6 +68,11 @@ def main():
         help="执行后发送邮件报告",
     )
     parser.add_argument(
+        "--serve",
+        action="store_true",
+        help="启动 HTTP 服务器托管报告，自动打开浏览器（视频和超链接可用）",
+    )
+    parser.add_argument(
         "--list-vehicles",
         action="store_true",
         help="列出所有已注册车型",
@@ -128,6 +133,7 @@ def main():
         test_ids=args.test_id,
         send_email=args.email,
         slice_enabled=args.slice,
+        serve=args.serve,
     )
 
     # 返回非零 exit code 如果有失败

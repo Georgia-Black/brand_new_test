@@ -77,6 +77,7 @@ class TestExecutor:
         test_ids: Optional[List[str]] = None,
         send_email: bool = False,
         slice_enabled: bool = False,
+        serve: bool = False,
     ) -> dict:
         """
         执行测试。
@@ -84,6 +85,7 @@ class TestExecutor:
         Args:
             test_ids: 可选白名单，仅执行指定用例（覆盖 driver JSON）。
             send_email: 是否在报告生成后发送邮件。
+            serve: 是否启动 HTTP 服务器托管报告。
 
         Returns:
             测试汇总 dict。
@@ -138,7 +140,11 @@ class TestExecutor:
         if send_email:
             self._send_email()
 
-        # 7. 汇总
+        # 7. HTTP 服务器（必须在汇总之前启动，因为会阻塞）
+        if serve:
+            self._start_report_server(run_output_dir)
+
+        # 8. 汇总
         summary = self._collector.get_total_summary()
         logger.info(f"========== 执行完成 ==========")
         logger.info(f"总计: {summary['total']}, "
@@ -203,6 +209,38 @@ class TestExecutor:
 
         except Exception as e:
             logger.warning(f"报告生成失败: {e}")
+
+    # ------------------------------------------------------------------
+    # HTTP 报告服务器
+    # ------------------------------------------------------------------
+
+    def _start_report_server(self, output_dir: Path) -> None:
+        """启动 HTTP 报告服务器并自动打开浏览器。"""
+        import webbrowser
+        from reporting.server import ReportServer
+
+        server = ReportServer(output_dir)
+        url = server.start()
+
+        report_url = f"{url}/report.html"
+        logger.info("=" * 60)
+        logger.info(f"📊 报告地址: {report_url}")
+        logger.info(f"   按 Ctrl+C 停止服务器")
+        logger.info("=" * 60)
+
+        try:
+            webbrowser.open(report_url)
+        except Exception:
+            pass
+
+        try:
+            # 阻塞主线程，保持服务器运行
+            while True:
+                import time
+                time.sleep(1)
+        except KeyboardInterrupt:
+            server.stop()
+            logger.info("服务器已关闭")
 
     # ------------------------------------------------------------------
     # 邮件
