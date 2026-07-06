@@ -97,6 +97,7 @@ class TestLoader:
             "testcases.modules.setting.sound",
             "testcases.modules.setting.smart_assistant",
             "testcases.modules.setting.system",
+            "testcases.modules.aircondition",
         ]
 
         for pkg_name in packages:
