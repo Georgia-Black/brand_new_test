@@ -1,55 +1,82 @@
 """
-D2-F8-7-1_00001: 充电口控制-开关控制
+D2-F8-7-1_00001: 车窗控制-升降控制
 
-前置条件: 车辆上电, P档, 用户模式convenience
-测试步骤: 车辆设置→车辆控制→打开/关闭充电口
-校验:
-  打开: 截屏比对 charge_port_opened.png + 信号 setChargeStatus=true, state=1
-  关闭: 截屏比对 charge_port_closed.png + 信号 setChargeStatus=false, state=0
+前置步骤--precondition
+1. 进入设置 → 车辆控制页面
+
+测试步骤--procedure
+1. 确认车辆上电，P档
+2. 确认用户模式为 convenience
+3. 进入车辆设置 → 车辆控制
+4. 点击充电口打开 → 等待3s → 截屏比对 charge_port_opened.png + 信号校验
+5. 点击充电口关闭 → 等待3s → 截屏比对 charge_port_closed.png + 信号校验
+
+后置步骤--postcondition
+1. 返回车载桌面
+
+优先级: L0
+测试方式: 自动
+支持车型: 全部
 """
 
+import re
 import time
-import cv2
-import numpy as np
-from core.signal_checker import SignalChecker
+from core.config_loader import ConfigLoader
 from testcases.modules.setting.vehicle_control.vehicle_control_testcase import VehicleControlTestCase
 
 
 class D2_F8_7_1_00001(VehicleControlTestCase):
-    """充电口控制-开关控制，截屏比对 + logcat信号校验"""
+    """D2-F8-7-1_00001: 充电口控制-开关控制"""
 
     test_id = "D2_F8_7_1_00001"
-    test_name = "充电口控制-开关控制"
+    test_name = "车窗控制-升降控制"
     owner = "weizheng"
+
+    @property
+    def sel(self) -> dict:
+        if not hasattr(self, "_sel"):
+            self._sel = ConfigLoader().get_selectors()
+        return self._sel
 
     def precondition(self) -> None:
         """
-        前置条件:
-        1. 车辆上电，P档
-        2. 用户模式为 convenience
-        3. 中控屏显示桌面
+        前置步骤--precondition
+        1. 进入设置 → 车辆控制页面
         """
+        self._log_step("一、前置步骤")
+
+        self._log_step("1. 进入设置 → 车辆控制页面")
         self.d.press_key("home")
         time.sleep(1)
-
-        # 初始化信号校验器
-        self._checker = SignalChecker(log_monitor=self._log_monitor)
+        self.d.click_point(161, 880)
+        time.sleep(1.5)
+        self.d.click_point(336, 411)
+        self.d.click_point(200, 255)
+        time.sleep(1)
+        time.sleep(2)
+        self.screenshot_current_step("pre_step")
 
         self.set_result_details(
-            expected=(
-                "打开: 截屏匹配 charge_port_opened.png, 信号 setChargeStatus=true + state=1; "
-                "关闭: 截屏匹配 charge_port_closed.png, 信号 setChargeStatus=false + state=0"
-            ),
+            expected="",
             test_steps=[
-                "确认车辆上电，P档",
-                "确认用户模式为 convenience",
-                "进入车辆设置 → 车辆控制",
-                "点击充电口打开 → 等待3s → 截屏比对 charge_port_opened.png + 信号校验",
-                "点击充电口关闭 → 等待3s → 截屏比对 charge_port_closed.png + 信号校验",
+                "1. 确认车辆上电，P档",
+                "2. 确认用户模式为 convenience",
+                "3. 进入车辆设置 → 车辆控制",
+                "4. 点击充电口打开 → 等待3s → 截屏比对 charge_port_opened.png + 信号校验",
+                "5. 点击充电口关闭 → 等待3s → 截屏比对 charge_port_closed.png + 信号校验"
             ],
         )
 
     def procedure(self) -> None:
+        """
+        测试步骤--procedure
+        1. 确认车辆上电，P档
+        2. 确认用户模式为 convenience
+        3. 进入车辆设置 → 车辆控制
+        4. 点击充电口打开 → 等待3s → 截屏比对 charge_port_opened.png + 信号校验
+        5. 点击充电口关闭 → 等待3s → 截屏比对 charge_port_closed.png + 信号校验
+        """
+        self._log_step("二、测试步骤")
         """
         测试步骤:
         1. 进入车辆控制页面
@@ -115,9 +142,13 @@ class D2_F8_7_1_00001(VehicleControlTestCase):
 
         self._log_step("充电口开关控制校验完成 ✓")
 
+
     def postcondition(self) -> None:
         """
-        后置条件: 返回桌面
+        后置步骤--postcondition
+        1. 返回车载桌面
         """
-        self._log_step("返回桌面")
+        self._log_step("三、后置步骤")
+        self._log_step("1. 返回车载桌面")
         self.d.press_key("home")
+        self.screenshot_current_step("post_step")

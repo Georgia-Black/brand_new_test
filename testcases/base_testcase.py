@@ -82,6 +82,7 @@ class TestCase(unittest.TestCase, ABC):
         """
         self._start_time = time.time()
         self._step_log = []
+        self._step_screenshots: list = []  # [(step_index, screenshot_path), ...]
         self._result = TestResult(
             module=self.module,
             test_id=self.test_id,

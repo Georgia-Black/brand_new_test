@@ -20,6 +20,7 @@ class TestResult:
     test_id: str                            # "AVP_TC001_0001"
     test_name: str                          # "代客泊车成功场景"
     test_steps: List[str] = field(default_factory=list)   # Procedure 步骤描述
+    step_screenshots: List[str] = field(default_factory=list)  # 每步对应截图路径（与 test_steps 同序）
     expected_result: str = ""               # 预期结果描述
     actual_result: str = "Skip"            # "Pass" / "Fail" / "Error" / "Skip"
     detail_url: str = ""                    # 跳转链接 → 公共服务器用例文件夹
@@ -55,7 +56,20 @@ class TestResult:
 
     def to_excel_row(self) -> list:
         """转为 Excel 报告的一行数据。"""
-        steps_text = "\n".join(f"{i+1}. {s}" for i, s in enumerate(self.test_steps))
+        formatted = []
+        n = 0
+        for s in self.test_steps:
+            # 中文分段标题（一、/二、/三、 开头）不加序号
+            if s[0] in "一二三":
+                formatted.append(s)
+            # 已带数字编号（如 "1. xxx"）保留原样
+            elif s and s[0].isdigit():
+                formatted.append(s)
+                n += 1
+            else:
+                n += 1
+                formatted.append(f"{n}. {s}")
+        steps_text = "\n".join(formatted)
         return [
             self.module,
             self.test_name,

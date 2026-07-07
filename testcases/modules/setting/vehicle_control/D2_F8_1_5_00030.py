@@ -1,58 +1,85 @@
 """
 D2-F8-1-5_00030: 充电口-driving模式-打开
 
-前置条件: 车辆上电, 用户模式driving, 充电口关闭
-测试步骤: 中控控制充电口打开, 等待5s
-预期结果: 充电口显示打开过程, 充电口显示打开状态
+前置步骤--precondition
+1. 进入设置 → 车辆控制页面
+
+测试步骤--procedure
+1. 确认车辆上电，P档
+2. 切换到 driving 用户模式
+3. 确认充电口初始为关闭状态
+4. 点击中控屏'充电口'按钮
+5. 观察车模动画区充电口打开过程
+6. 等待5s确认充电口显示打开状态
+
+后置步骤--postcondition
+1. 返回车载桌面
+
+优先级: L0
+测试方式: 自动
+支持车型: 全部
 """
 
+import re
 import time
+from core.config_loader import ConfigLoader
 from testcases.modules.setting.vehicle_control.vehicle_control_testcase import VehicleControlTestCase
 
 
 class D2_F8_1_5_00030(VehicleControlTestCase):
-    """充电口-driving模式-打开，验证打开过程动画和最终状态"""
+    """D2-F8-1-5_00030: 充电口-driving模式-打开"""
 
     test_id = "D2_F8_1_5_00030"
     test_name = "充电口-driving模式-打开"
     owner = "weizheng"
 
+    @property
+    def sel(self) -> dict:
+        if not hasattr(self, "_sel"):
+            self._sel = ConfigLoader().get_selectors()
+        return self._sel
+
     def precondition(self) -> None:
         """
-        前置条件:
-        1. 车辆上电，P档
-        2. 用户模式为 driving
-        3. 充电口处于关闭状态
-        4. 中控屏显示车辆控制页面
+        前置步骤--precondition
+        1. 进入设置 → 车辆控制页面
         """
-        # TODO: 切换到 driving 模式（当前设备为 convenience 模式）
-        # 可能需要通过车辆设置或快捷面板切换用户模式
-        self._log_step("注意: 当前需确认用户模式为 driving")
+        self._log_step("一、前置步骤")
 
-        # 确保在桌面 → 进入设置 → 车辆控制页面
+        self._log_step("1. 进入设置 → 车辆控制页面")
         self.d.press_key("home")
         time.sleep(1)
-        self.d.click_point(161, 880)  # 应用与服务
+        self.d.click_point(161, 880)
         time.sleep(1.5)
-        self.d.click_point(336, 411)  # 设置
-        # 显式点击左侧"车辆控制"菜单，防止上次停留在其他页面
+        self.d.click_point(336, 411)
         self.d.click_point(200, 255)
         time.sleep(1)
         time.sleep(2)
+        self.screenshot_current_step("pre_step")
 
         self.set_result_details(
             expected="driving模式下点击充电口，车模动画区显示充电口打开过程，5s后显示打开状态",
             test_steps=[
-                "确认车辆上电，P档",
-                "切换到 driving 用户模式",
-                "确认充电口初始为关闭状态",
-                "点击中控屏'充电口'按钮",
-                "观察车模动画区充电口打开过程",
-                "等待5s确认充电口显示打开状态",
+                "1. 确认车辆上电，P档",
+                "2. 切换到 driving 用户模式",
+                "3. 确认充电口初始为关闭状态",
+                "4. 点击中控屏'充电口'按钮",
+                "5. 观察车模动画区充电口打开过程",
+                "6. 等待5s确认充电口显示打开状态"
             ],
         )
 
     def procedure(self) -> None:
+        """
+        测试步骤--procedure
+        1. 确认车辆上电，P档
+        2. 切换到 driving 用户模式
+        3. 确认充电口初始为关闭状态
+        4. 点击中控屏'充电口'按钮
+        5. 观察车模动画区充电口打开过程
+        6. 等待5s确认充电口显示打开状态
+        """
+        self._log_step("二、测试步骤")
         """
         测试步骤:
         1. 点击充电口按钮
@@ -71,9 +98,13 @@ class D2_F8_1_5_00030(VehicleControlTestCase):
 
         self._log_step("充电口打开操作完成")
 
+
     def postcondition(self) -> None:
         """
-        后置条件: 返回桌面
+        后置步骤--postcondition
+        1. 返回车载桌面
         """
-        self._log_step("返回桌面")
+        self._log_step("三、后置步骤")
+        self._log_step("1. 返回车载桌面")
         self.d.press_key("home")
+        self.screenshot_current_step("post_step")

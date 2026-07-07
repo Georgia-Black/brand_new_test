@@ -117,28 +117,45 @@ class HtmlReporter:
             )
             html_parts.append("<div class='case-body'>")
 
-            # Steps
-            step_prefix = r.test_id
-            for step_desc in r.test_steps:
+            # Steps — 每步挂载对应截图
+            screenshots_by_index = {}
+            for i, sp in enumerate(r.step_screenshots):
+                screenshots_by_index[i] = sp
+
+            for i, step_desc in enumerate(r.test_steps):
                 html_parts.append(
                     f"<div class='step'>{step_desc}</div>"
                 )
+                # 该步骤关联的截图
+                ss_path = screenshots_by_index.get(i)
+                if ss_path:
+                    b64 = _img_to_base64(Path(ss_path))
+                    if b64:
+                        html_parts.append(
+                            f"<div class='img-row'>"
+                            f"<div class='img-card'>"
+                            f"<img src='data:image/png;base64,{b64}'>"
+                            f"<div class='caption'>📷 {Path(ss_path).name}</div>"
+                            f"</div>"
+                            f"</div>"
+                        )
 
-            # Screenshots + template comparison
+            # Template comparison (保留旧逻辑兼容)
             screen_dir = case_dir / "screenshots"
             if screen_dir.exists():
                 screens = sorted(screen_dir.glob("*.png"))
-                if screens:
+                # 过滤掉 step_ 前缀的截图（已在上方步骤中展示）
+                other_screens = [s for s in screens if not s.stem.startswith("step_")]
+                if other_screens:
                     html_parts.append("<div class='img-row'>")
-                    # 从 screenshots 推断对应的模板
                     template_map = {
                         "charge_port_opened": "charge_port_car_open.png",
                         "charge_port_closed": "charge_port_car_close.png",
                     }
                     resources_root = Path(__file__).resolve().parent.parent / "resources" / "common"
-                    for sp in screens:
+                    for sp in other_screens:
                         b64_screen = _img_to_base64(sp)
-                        stem = sp.stem  # e.g. "charge_port_opened"
+                        stem = sp.stem
                         template_name = template_map.get(stem)
                         if b64_screen:
                             html_parts.append(
@@ -184,8 +201,11 @@ class HtmlReporter:
                     # 只取包含信号的行
                     signal_lines = [
                         l for l in log_lines
-                        if "setChargeStatus" in l or "handleUpdateState" in l
-                        or "onIntegerChangeSignal" in l
+                        if any(kw in l for kw in (
+                            "setChargeStatus", "handleUpdateState",
+                            "onIntegerChangeSignal", "onFloatChangeSignal",
+                            "VESM", "Temperature", "Recv Set",
+                        ))
                     ]
                     if signal_lines:
                         html_parts.append("<div class='step'>📡 logcat 信号:</div>")

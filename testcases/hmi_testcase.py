@@ -102,6 +102,7 @@ class HmiTestCase(TestCase):
         """初始化设备连接。可被子类覆盖以自定义连接方式。"""
         # DeviceManager 由外部 Executor 注入到全局注册表，或通过序列号直连
         from core.device_manager import DeviceManager as DM
+        from core.signal_checker import SignalChecker
         serial = getattr(self, "_injected_serial", None)
         if serial:
             dm = DM()
@@ -114,6 +115,9 @@ class HmiTestCase(TestCase):
                 self._u2_wrapper = U2Wrapper(dm.device)
             else:
                 logger.warning("未找到已连接的设备，U2 操作将不可用")
+
+        # 初始化信号校验器（延迟绑定 log_monitor，start_logcat 后会设置）
+        self._checker = SignalChecker(serial or "unknown")
 
     # alias 属性
     @property
@@ -199,6 +203,9 @@ class HmiTestCase(TestCase):
             log_path.parent.mkdir(parents=True, exist_ok=True)
             self._log_monitor = LogMonitor(serial)
             self._log_monitor.start(log_path)
+            # 注入到信号校验器
+            if hasattr(self, "_checker") and self._checker is not None:
+                self._checker._log_monitor = self._log_monitor
         except ImportError:
             logger.debug("LogMonitor 未实现，跳过 logcat 监控")
         except Exception as e:
@@ -226,10 +233,40 @@ class HmiTestCase(TestCase):
             desc for _, desc in self._step_log
             if not desc.startswith("===")  # 跳过阶段标记
         ]
+        self._result.step_screenshots = list(self._step_screenshots)
         # 构建 detail_url — 指向本次执行的用例输出文件夹
         detail_dir = self._output_base / self.test_id
         self._result.detail_url = str(detail_dir)
         self._result.vehicle_model = self.vehicle_model
+
+    def screenshot_current_step(self, prefix: str = "step") -> str:
+        """为最近一条 _log_step 截图，按阶段前缀命名并关联到对应步骤索引。
+
+        Args:
+            prefix: 截图文件名前缀，如 "pre_step" / "step" / "post_step"
+        """
+        # 阶段内独立计数
+        if not hasattr(self, "_ss_counter"):
+            self._ss_counter: dict = {}
+        self._ss_counter.setdefault(prefix, 0)
+        self._ss_counter[prefix] += 1
+        seq = self._ss_counter[prefix]
+
+        # 关联到过滤后的步骤索引
+        filtered = [d for _, d in self._step_log if not d.startswith("===")]
+        idx = len(filtered) - 1
+        if idx < 0:
+            return ""
+
+        screen_dir = self._output_base / self.test_id / "screenshots"
+        screen_dir.mkdir(parents=True, exist_ok=True)
+        path = screen_dir / f"{prefix}_{seq:03d}.png"
+        self.matcher.save_screenshot(path)
+
+        while len(self._step_screenshots) <= idx:
+            self._step_screenshots.append("")
+        self._step_screenshots[idx] = str(path)
+        return str(path)
 
     def _generate_html_log(self) -> None:
         """生成单用例 HTML 执行日志。"""
@@ -244,6 +281,37 @@ class HmiTestCase(TestCase):
             logger.debug("HtmlReporter 未实现，跳过 HTML 日志生成")
         except Exception as e:
             logger.warning(f"HTML 日志生成失败: {e}")
+
+    # ==================================================================
+    # 信号校验（异步模式）
+    # ==================================================================
+
+    def check_signal_async(self, signal_name: str, expected_value,
+                           action, timeout: float = 5.0):
+        """
+        异步信号校验：清空 logcat → 执行 action → 轮询等待信号。
+
+        适用于瞬时跳变信号（如 VDC_CDC_PASSNATempSet）。
+
+        Args:
+            signal_name: 信号名。
+            expected_value: 期望值。
+            action: 触发信号的无参 callable。
+            timeout: 最长等待时间（秒）。
+
+        Returns:
+            SignalMatch 对象。调用方可用 self.assertTrue(match.matched, ...) 断言。
+
+        Usage:
+            match = self.check_signal_async(
+                "VDC_CDC_PASSNATempSet", "16",
+                action=lambda: self.d.click_by_resource_id("copilot_temp_drop"),
+            )
+            self.assertTrue(match.matched, f"期望 16，实际 {match.actual_value}")
+        """
+        self._checker.clear()
+        action()
+        return self._checker.wait_signal(signal_name, expected_value, timeout=timeout)
 
     # ==================================================================
     # 截图
@@ -320,6 +388,11 @@ class HmiTestCase(TestCase):
 
     def click_template(self, name: str, threshold: float = 0.85) -> bool:
         return self.matcher.click_template(name, threshold)
+
+    def click_template_required(self, name: str, threshold: float = 0.85) -> None:
+        """点击模板，若未找到则直接让测试失败（快速失败，避免后续操作落空）。"""
+        if not self.matcher.click_template(name, threshold):
+            self.assertTrue(False, f"模板 '{name}' 未在屏幕上找到，无法继续操作")
 
     def wait_for_template(self, name: str, timeout: int = 10) -> bool:
         return self.matcher.wait_for_template(name, timeout=timeout)

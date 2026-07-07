@@ -63,6 +63,26 @@ _SIGNAL_PATTERNS: Dict[str, tuple] = {
         r"grid\.charge:\s*onIntegerChangeSignal\s+value\s*:(?P<value>\d+)",
         "value",
     ),
+    # 副驾温度设定: VDC_CDC_PASSNATempSet（瞬时跳变信号，Set 指令才携带真实设定值）
+    "VDC_CDC_PASSNATempSet": (
+        r"Vehicle\.Cabin\.HVAC\.Row1\.Right\.Temperature,?\s*Value:\s*(?P<value>[\d.]+)",
+        "value",
+    ),
+    # 主驾温度设定: VDC_CDC_DriverTempSet
+    "VDC_CDC_DriverTempSet": (
+        r"Vehicle\.Cabin\.HVAC\.Row1\.Left\.Temperature,?\s*Value:\s*(?P<value>[\d.]+)",
+        "value",
+    ),
+    # 主驾温度设定 (float 回调格式，zoneId:9)
+    "VDC_CDC_DriverTempSet_float": (
+        r"onFloatChangeSignal\s+single\s*:\s*(?P<value>[\d.]+)\s+zoneId:9\s+type:\s*TEMPERATURE",
+        "value",
+    ),
+    # 副驾温度设定 (float 回调格式，zoneId:11)
+    "VDC_CDC_PASSNATempSet_float": (
+        r"onFloatChangeSignal\s+single\s*:\s*(?P<value>[\d.]+)\s+zoneId:11\s+type:\s*TEMPERATURE",
+        "value",
+    ),
 }
 
 
@@ -94,12 +114,57 @@ class SignalChecker:
     # ------------------------------------------------------------------
 
     def clear(self) -> None:
-        """清空 logcat 缓冲区（操作前调用）。"""
+        """清空 logcat 内核缓冲区（操作前调用）。"""
         subprocess.run(
             ["adb", "-s", self._serial, "logcat", "-c"],
             capture_output=True,
             timeout=5,
         )
+
+    def wait_signal(self, signal_name: str, expected_value, timeout: float = 5.0,
+                    poll_interval: float = 0.3) -> SignalMatch:
+        """
+        异步模式：轮询 adb logcat -d，等待瞬时信号出现。
+
+        使用方式:
+            checker.clear()                 # 清空 logcat
+            # ... 执行 UI 操作 ...
+            match = checker.wait_signal("VDC_CDC_PASSNATempSet", "16", timeout=5)
+
+        Args:
+            signal_name: 信号名。
+            expected_value: 期望值。
+            timeout: 最长等待时间（秒）。
+            poll_interval: 轮询间隔（秒）。
+
+        Returns:
+            SignalMatch 对象。
+        """
+        expected_str = str(expected_value)
+        deadline = time.time() + timeout
+
+        while time.time() < deadline:
+            log_text = self._dump_now()
+            match = self.check_text(log_text, signal_name, expected_str)
+            if match.matched:
+                return match
+            time.sleep(poll_interval)
+
+        # 最后一次尝试
+        log_text = self._dump_now()
+        return self.check_text(log_text, signal_name, expected_str)
+
+    def _dump_now(self) -> str:
+        """立即抓取当前 logcat 缓冲区（仅 fallback 模式使用）。"""
+        try:
+            result = subprocess.run(
+                ["adb", "-s", self._serial, "logcat", "-d"],
+                capture_output=True,
+                timeout=10,
+            )
+            return result.stdout.decode("utf-8", errors="replace")
+        except Exception:
+            return ""
 
     def dump(self, timeout: float = 5.0) -> str:
         """
@@ -148,16 +213,36 @@ class SignalChecker:
         pattern_str, group_name = _SIGNAL_PATTERNS[signal_name]
         pattern = re.compile(pattern_str, re.IGNORECASE)
 
+        match_values = []  # 收集所有匹配值，用于智能选择合适的 actual_value
+
         for line in text.split("\n"):
             m = pattern.search(line)
             if m:
                 match.raw_lines.append(line.strip())
                 actual = m.group(group_name)
-                match.actual_value = actual
-                if actual.lower() == expected_str.lower():
+                match_values.append(actual)
+                if self._values_equal(actual, expected_str):
                     match.matched = True
+                    match.actual_value = actual  # 记录匹配到期望值的那一行
+
+        # 如果有匹配到期望值，保留该值；否则显示第一个匹配值（帮助调试）
+        if not match.matched and match_values:
+            match.actual_value = match_values[0]
 
         return match
+
+    @staticmethod
+    def _values_equal(actual: str, expected: str) -> bool:
+        """比较两个信号值，先做字符串匹配，失败则尝试数值比较。"""
+        if actual.lower() == expected.lower():
+            return True
+        # 尝试数值比较：处理 "22.000000" vs "22" 这类情况
+        try:
+            af = float(actual)
+            ef = float(expected)
+            return abs(af - ef) < 0.001
+        except (ValueError, TypeError):
+            return False
 
     def check(
         self,
@@ -199,15 +284,21 @@ class SignalChecker:
         pattern_str, group_name = _SIGNAL_PATTERNS[signal_name]
         pattern = re.compile(pattern_str, re.IGNORECASE)
 
+        match_values = []  # 收集所有匹配值
+
         for line in log_text.split("\n"):
             m = pattern.search(line)
             if m:
                 match.raw_lines.append(line.strip())
                 actual = m.group(group_name)
-                match.actual_value = actual
-                # 比较：字符串匹配 或 数字相等
-                if actual.lower() == expected_str.lower():
+                match_values.append(actual)
+                if self._values_equal(actual, expected_str):
                     match.matched = True
+                    match.actual_value = actual  # 记录匹配到期望值的那一行
+
+        # 如果有匹配到期望值，保留该值；否则显示第一个匹配值（帮助调试）
+        if not match.matched and match_values:
+            match.actual_value = match_values[0]
 
         return match
 
@@ -244,14 +335,19 @@ class SignalChecker:
             pattern_str, group_name = _SIGNAL_PATTERNS[signal_name]
             pattern = re.compile(pattern_str, re.IGNORECASE)
 
+            match_values = []
             for line in log_text.split("\n"):
                 m = pattern.search(line)
                 if m:
                     match.raw_lines.append(line.strip())
                     actual = m.group(group_name)
-                    match.actual_value = actual
-                    if actual.lower() == expected_str.lower():
+                    match_values.append(actual)
+                    if self._values_equal(actual, expected_str):
                         match.matched = True
+                        match.actual_value = actual
+
+            if not match.matched and match_values:
+                match.actual_value = match_values[0]
 
             results.append(match)
 

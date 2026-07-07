@@ -166,6 +166,18 @@ class ConfigLoader:
         return self.get_test_config().get("retry_failed", 0)
 
     # ------------------------------------------------------------------
+    # UI 选择器配置
+    # ------------------------------------------------------------------
+
+    def get_selectors(self) -> Dict[str, Any]:
+        """返回 selectors.yaml 的全部内容。"""
+        path = self._config_dir / "selectors.yaml"
+        if path.exists():
+            with open(path, "r", encoding="utf-8") as f:
+                return yaml.safe_load(f) or {}
+        return {}
+
+    # ------------------------------------------------------------------
     # 邮件配置
     # ------------------------------------------------------------------
 
