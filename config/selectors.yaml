@@ -23,5 +23,24 @@ copilot_temp_text: "com.android.systemui:id/copilot_temp_text"
 front_defog: "com.android.systemui:id/front_defog"
 recirculation: "com.android.systemui:id/ac_recirculation"
 
+# ============================================================
+# 设置 APP — 左侧 Tab → 包名/Activity 映射（按顺序）
+# ============================================================
+setting_tabs:
+  车辆控制:   "com.huawei.hwcarcontrol"
+  灯光:       "com.huawei.hwcarcontrol"
+  能量:       "com.huawei.hwcarcontrol"
+  驾驶:       "com.huawei.hwcarcontrol"
+  辅助驾驶:   "com.huawei.hwcarcontrol"
+  车辆状况:   "com.huawei.hwcarcontrol"
+  智慧场景:   "com.android.settings"
+  桌面和个性化: "com.android.settings"
+  显示:       "com.huawei.arhud"
+  连接:       "com.android.settings"
+  声音:       "com.android.settings"
+  智慧助手:   "com.huawei.vassistantcar"
+  系统:       "com.android.settings"
+
 # 底部工具栏
 toolbar_ac_icon: "down_ac_icon.png"
+setting_icon: "setting_icon.png"

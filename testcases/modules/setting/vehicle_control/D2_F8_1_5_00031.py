@@ -29,7 +29,7 @@ from testcases.modules.setting.vehicle_control.vehicle_control_testcase import V
 class D2_F8_1_5_00031(VehicleControlTestCase):
     """D2-F8-1-5_00031: 充电口-driving模式-关闭"""
 
-    test_id = "D2_F8_1_5_00031"
+    test_id = "D2-F8-1-5_00031"
     test_name = "充电口-driving模式-关闭"
     owner = "weizheng"
 

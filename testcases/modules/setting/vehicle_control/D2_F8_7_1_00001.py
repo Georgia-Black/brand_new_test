@@ -28,7 +28,7 @@ from testcases.modules.setting.vehicle_control.vehicle_control_testcase import V
 class D2_F8_7_1_00001(VehicleControlTestCase):
     """D2-F8-7-1_00001: 充电口控制-开关控制"""
 
-    test_id = "D2_F8_7_1_00001"
+    test_id = "D2-F8-7-1_00001"
     test_name = "车窗控制-升降控制"
     owner = "weizheng"
 

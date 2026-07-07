@@ -26,7 +26,7 @@ from testcases.modules.setting.vehicle_control.vehicle_control_testcase import V
 class D2_F8_1_5_00028(VehicleControlTestCase):
     """充电口-convenience模式-打开，验证打开过程动画和最终状态"""
 
-    test_id = "D2_F8_1_5_00028"
+    test_id = "D2-F8-1-5_00028"
     test_name = "充电口-convenience模式-打开"
     owner = "weizheng"
 
