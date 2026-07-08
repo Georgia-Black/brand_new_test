@@ -183,8 +183,9 @@ class D2_F8_2_1_00017(SoundTestCase):
 
         # 6. 选择目标音效
         self._log_step(f"6. {self.action}{self.target_button}软开关")
-        self.click_by_text("海洋")
+        self._click_right_item(self.target_button)
         time.sleep(0.5)
+        self.click_by_text("海洋")
         self.screenshot_current_step("step")
 
         # 7. 校验按钮终态符合预期（模板图片对比）

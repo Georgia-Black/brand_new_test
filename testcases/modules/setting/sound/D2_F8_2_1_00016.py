@@ -183,6 +183,7 @@ class D2_F8_2_1_00016(SoundTestCase):
 
         # 6. 选择目标音效
         self._log_step(f"6. {self.action}{self.target_button}软开关")
+        self._click_right_item(self.target_button)
         self.click_by_text("森林")
         time.sleep(0.5)
         self.screenshot_current_step("step")
