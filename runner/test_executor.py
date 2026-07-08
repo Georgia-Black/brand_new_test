@@ -75,6 +75,7 @@ class TestExecutor:
     def run(
         self,
         test_ids: Optional[List[str]] = None,
+        tag: str = "",
         send_email: bool = False,
         slice_enabled: bool = False,
         serve: bool = False,
@@ -105,15 +106,16 @@ class TestExecutor:
                 logger.error(f"设备连接失败: {e}")
                 logger.warning("将以离线模式继续（仅执行不依赖设备的用例）")
 
-        # 1.5 生成本次执行的共享输出目录: base/日期/车型/时间戳
+        # 1.5 生成本次执行的共享输出目录: base/日期/车型/时间戳[-tag]
         now = datetime.now()
         date_str = now.strftime("%Y-%m-%d")
         timestamp = now.strftime("%H%M%S")
+        session_name = f"{timestamp}-{tag}" if tag else timestamp
         run_output_dir = (
             Path(self._cfg.get_output_base_dir())
             / date_str
             / self._vehicle_model.upper()
-            / timestamp
+            / session_name
         )
 
         # 2. 构建 Suite（注入共享输出目录）

@@ -68,6 +68,12 @@ def main():
         help="执行后发送邮件报告",
     )
     parser.add_argument(
+        "--tag",
+        type=str,
+        default="",
+        help="本次执行的标签，会追加到输出目录名中（如 --tag stars → 145118-stars）",
+    )
+    parser.add_argument(
         "--serve",
         action="store_true",
         help="启动 HTTP 服务器托管报告，自动打开浏览器（视频和超链接可用）",
@@ -131,6 +137,7 @@ def main():
     )
     summary = executor.run(
         test_ids=args.test_id,
+        tag=args.tag,
         send_email=args.email,
         slice_enabled=args.slice,
         serve=args.serve,

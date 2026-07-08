@@ -1,5 +1,5 @@
 """
-D2_F8-1-5_00028: 充电口-convenience模式-打开
+D2-F8-1-5_00028: 充电口-convenience模式-打开
 
 前置步骤--precondition
 1. 进入设置 → 车辆控制页面
@@ -17,9 +17,7 @@ D2_F8-1-5_00028: 充电口-convenience模式-打开
 支持车型: 全部
 """
 
-import re
 import time
-from core.config_loader import ConfigLoader
 from testcases.modules.setting.vehicle_control.vehicle_control_testcase import VehicleControlTestCase
 
 
@@ -30,27 +28,14 @@ class D2_F8_1_5_00028(VehicleControlTestCase):
     test_name = "充电口-convenience模式-打开"
     owner = "weizheng"
 
-    @property
-    def sel(self) -> dict:
-        if not hasattr(self, "_sel"):
-            self._sel = ConfigLoader().get_selectors()
-        return self._sel
-
     def precondition(self) -> None:
         """
         前置步骤--precondition
         1. 进入设置 → 车辆控制页面
         """
         self._log_step("一、前置步骤")
-
         self._log_step("1. 进入设置 → 车辆控制页面")
-        self.d.press_key("home")
-        time.sleep(1)
-        self.d.click_point(161, 880)
-        time.sleep(1.5)
-        self.d.click_point(336, 411)
-        self.d.click_point(200, 255)
-        time.sleep(2)
+        self.navigate_to_vehicle_control()
         self.screenshot_current_step("pre_step")
 
         self.set_result_details(
@@ -83,13 +68,3 @@ class D2_F8_1_5_00028(VehicleControlTestCase):
         self._log_step("3. 验证充电口打开状态")
         # TODO: 接入 CAN 信号校验 VIU_ChrgCapSt=0x2
         self.screenshot_current_step("step")
-
-    def postcondition(self) -> None:
-        """
-        后置步骤--postcondition
-        1. 返回车载桌面
-        """
-        self._log_step("三、后置步骤")
-        self._log_step("1. 返回车载桌面")
-        self.d.press_key("home")
-        self.screenshot_current_step("post_step")
