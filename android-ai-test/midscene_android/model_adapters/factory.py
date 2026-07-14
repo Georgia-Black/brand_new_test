@@ -3,7 +3,7 @@
 根据配置自动创建对应的模型适配器
 """
 import os
-from typing import Dict, Any, Optional
+from typing import Dict, Optional
 
 from .base_adapter import BaseModelAdapter
 from .kimi_adapter import KimiAdapter
