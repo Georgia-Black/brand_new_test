@@ -29,6 +29,12 @@ if str(_project_root) not in sys.path:
 
 
 def main():
+    # Windows 终端默认 GBK 编码，无法输出 ✓、📊 等字符，统一改为 UTF-8
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8")
+
     parser = argparse.ArgumentParser(
         prog="hmi-test",
         description="车载 HMI UI 自动化测试框架",
