@@ -93,5 +93,4 @@ class D2_F8_7_1_00001(VehicleControlTestCase):
             self._checker.assert_charge_port_closed,
             "setChargeStatus=false, state=0",
         )
-
         self._log_step("充电口开关控制校验完成 ✓")
